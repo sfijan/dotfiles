@@ -1,11 +1,9 @@
 {
-  "margin-top" : 0,
+  "margin-top": 0,
   "margin-left": 0,
   "margin-right": 0,
-  "height" : 20,
-  "modules-left": [
-    "hyprland/workspaces",
-  ],
+  "height": 20,
+  "modules-left": ["ext/workspaces"],
   "modules-right": [
     "pulseaudio",
     "network",
@@ -14,21 +12,23 @@
     "power-profiles-daemon",
     "cpu",
     "clock",
-    "custom/power"
+    "custom/power",
   ],
-  "hyprland/workspaces": {
-    "format": "{icon}",
+  // ext/workspaces switches via the ext-workspace Wayland protocol instead of
+  // `hyprctl dispatch workspace N`, which breaks under the Lua config.
+  "ext/workspaces": {
+    "format": "{name}",
     "on-click": "activate",
-    "sort-by-number": true,
+    "sort-by-name": true,
   },
   "cpu": {
     "format": "{usage}% ",
     "tooltip": false,
-    "on-click": "kitty btop"
+    "on-click": "kitty btop",
   },
   "clock": {
     "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
-    "format-alt": "{:%Y-%m-%d}"
+    "format-alt": "{:%Y-%m-%d}",
   },
   "temperature": {
     "critical-threshold": 80,
@@ -38,14 +38,14 @@
   "battery": {
     "states": {
       "warning": 30,
-      "critical": 15
+      "critical": 15,
     },
     "format": "{icon}  {capacity}%",
     "format-full": "{icon}  {capacity}%",
     "format-charging": "  {capacity}%",
     "format-plugged": "  {capacity}%",
     "format-alt": "{time} {icon}",
-    "format-icons": ["", "", "", "", ""]
+    "format-icons": ["", "", "", "", ""],
   },
   "power-profiles-daemon": {
     "format": "{icon}",
@@ -55,16 +55,16 @@
       "default": "",
       "performance": "",
       "balanced": "",
-      "power-saver": ""
-    }
+      "power-saver": "",
+    },
   },
   "network": {
     "format-wifi": "  {signalStrength}%",
-    "format-ethernet": "{cidr} eth",
+    "format-ethernet": "{ipaddr}/{cidr} eth",
     "tooltip-format": "{ifname} via {gwaddr} ",
     "format-linked": "{ifname} (No IP) ",
     "format-disconnected": " ⚠ ",
-    "format-alt": "{ifname}: {ipaddr}/{cidr}"
+    "format-alt": "{ifname}: {ipaddr}/{cidr}",
   },
   "pulseaudio": {
     "format": "{icon}  {volume}%   {format_source}",
@@ -80,12 +80,12 @@
       "phone": "",
       "portable": "",
       "car": "",
-      "default": ["", "", ""]
+      "default": ["", "", ""],
     },
-    "on-click": "pavucontrol"
+    "on-click": "pavucontrol",
   },
   "custom/power": {
-    "format" : " ⏻",
+    "format": " ⏻",
     "tooltip": false,
     "menu": "on-click",
     "menu-file": "$HOME/.config/waybar/power_menu.xml", // Menu file in resources folder
@@ -94,7 +94,7 @@
       "reboot": "reboot",
       "suspend": "systemctl suspend",
       "hibernate": "systemctl hibernate",
-      "logout": "hyprctl dispatch exit"
-    }
-  }
+      "logout": "hyprctl eval 'hl.dispatch(hl.dsp.exit())'",
+    },
+  },
 }

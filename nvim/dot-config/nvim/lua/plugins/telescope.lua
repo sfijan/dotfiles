@@ -1,7 +1,7 @@
 return { -- Fuzzy Finder (files, lsp, etc)
 	"nvim-telescope/telescope.nvim",
 	event = "VimEnter",
-	branch = "0.1.x",
+	branch = "master",
 	dependencies = {
 		"nvim-lua/plenary.nvim",
 		{ -- If encountering errors, see telescope-fzf-native README for installation instructions
@@ -54,6 +54,12 @@ return { -- Fuzzy Finder (files, lsp, etc)
 			--   },
 			-- },
 			-- pickers = {}
+			defaults = {
+				-- nvim-treesitter main branch removed the old parsers.ft_to_lang API
+				-- that telescope 0.1.x uses. The TelescopePreviewerLoaded autocmd
+				-- above calls vim.treesitter.start to highlight previews instead.
+				preview = { treesitter = false },
+			},
 			extensions = {
 				["ui-select"] = {
 					require("telescope.themes").get_dropdown(),

@@ -310,15 +310,18 @@ return {
 				-- Disable "format_on_save lsp_fallback" for languages that don't
 				-- have a well standardized coding style. You can add additional
 				-- languages here or re-enable it for the disabled ones.
-				local disable_filetypes = { c = true, cpp = true, javascript = true }
+				local disable_filetypes = { c = true, cpp = true }
 				local lsp_format_opt
 				if disable_filetypes[vim.bo[bufnr].filetype] then
 					lsp_format_opt = "never"
 				else
 					lsp_format_opt = "fallback"
 				end
+				-- prettierd lazy-loads parsers (and embedded-code parsers in markdown),
+				-- so its first run per session can exceed a short timeout.
+				local slow_filetypes = { markdown = true, json = true, jsonc = true, yaml = true, html = true, css = true }
 				return {
-					timeout_ms = 500,
+					timeout_ms = slow_filetypes[vim.bo[bufnr].filetype] and 2000 or 500,
 					lsp_format = lsp_format_opt,
 				}
 			end,
@@ -328,7 +331,16 @@ return {
 				python = { "isort", "ruff" },
 				--
 				-- You can use 'stop_after_first' to run the first available formatter from the list
-				-- javascript = { "prettierd", "prettier", stop_after_first = true },
+				javascript = { "prettierd", "prettier", stop_after_first = true },
+				javascriptreact = { "prettierd", "prettier", stop_after_first = true },
+				typescript = { "prettierd", "prettier", stop_after_first = true },
+				typescriptreact = { "prettierd", "prettier", stop_after_first = true },
+				json = { "prettierd", "prettier", stop_after_first = true },
+				jsonc = { "prettierd", "prettier", stop_after_first = true },
+				yaml = { "prettierd", "prettier", stop_after_first = true },
+				css = { "prettierd", "prettier", stop_after_first = true },
+				html = { "prettierd", "prettier", stop_after_first = true },
+				markdown = { "prettierd", "prettier", stop_after_first = true },
 			},
 		},
 	},

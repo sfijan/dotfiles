@@ -104,6 +104,10 @@ vim.keymap.set("n", "<leader>tt", function()
 	vim.api.nvim_win_set_height(0, 15)
 end, { desc = "Split with [t]iny [t]erminal on the bottom" })
 
+vim.keymap.set("n", "<leader>tw", function()
+	vim.opt.wrap = not vim.opt.wrap:get()
+end, { desc = "[T]oggle [w]rap" })
+
 -- Exit terminal mode in the builtin terminal with a shortcut that is a bit easier
 -- for people to discover. Otherwise, you normally need to press <C-\><C-n>, which
 -- is not what someone will guess without a bit more experience.
