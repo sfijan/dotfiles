@@ -20,4 +20,5 @@ stow --dotfiles --target=/home/$USER/ [packages]
 - hyprland
 - waybar
 - ipython
+- sddm (system config, not stowed: `sudo install -Dm644 sddm/theme.conf /etc/sddm.conf.d/theme.conf`)
 

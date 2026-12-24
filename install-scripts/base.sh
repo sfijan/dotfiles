@@ -51,25 +51,37 @@ packages=(
     ipython rsync downgrade
     # bluetooth
     bluez bluez-utils
+    # login manager
+    sddm sddm-astronaut-theme qt6-svg qt6-virtualkeyboard qt6-multimedia-ffmpeg
 )
 yay -S --needed --noconfirm "${packages[@]}"
 
 # --- dotfiles ----------------------------------------------------------------
 # Back up real (non-stow) config dirs that would conflict with stow.
 backup_suffix=".bak-$(date +%Y%m%d%H%M%S)"
-for dir in fish git hypr kitty nvim tmux waybar clipse; do
-    target="$HOME/.config/$dir"
-    if [[ -e "$target" && ! -L "$target" ]]; then
-        echo "Backing up $target -> $target$backup_suffix"
-        mv "$target" "$target$backup_suffix"
+backup() {
+    if [[ -e "$1" && ! -L "$1" ]]; then
+        echo "Backing up $1 -> $1$backup_suffix"
+        mv "$1" "$1$backup_suffix"
     fi
+}
+for dir in fish git hypr kitty nvim tmux waybar; do
+    backup "$HOME/.config/$dir"
 done
+# These dirs also hold runtime data (clipboard history, logs, ipython history),
+# so they stay real dirs and only the config file inside is linked.
+backup "$HOME/.config/clipse/config.json"
+backup "$HOME/.ipython/profile_default/ipython_config.py"
 
 # Create parents so stow links the individual app dirs/files instead of
-# folding ~/.config or ~/.ipython into the repo.
-mkdir -p "$HOME/.config" "$HOME/.ipython/profile_default"
-stow --restow --dotfiles --target="$HOME" \
+# folding ~/.config, ~/.config/clipse or ~/.ipython into the repo.
+mkdir -p "$HOME/.config" "$HOME/.config/clipse" "$HOME/.ipython/profile_default"
+stow --restow --dotfiles --ignore='\.claude' --target="$HOME" \
     fish git hyprland kitty nvim tmux waybar clipse ipython
+
+# --- sddm --------------------------------------------------------------------
+# System config, so it's copied (not stowed); the sddm user can't read ~.
+sudo install -Dm644 "$DOTFILES/sddm/theme.conf" /etc/sddm.conf.d/theme.conf
 
 # --- fish --------------------------------------------------------------------
 if [[ "$(getent passwd "$USER" | cut -d: -f7)" != /usr/bin/fish ]]; then
@@ -88,11 +100,15 @@ fi
 GIT_CONFIG_GLOBAL=/dev/null "$HOME/.tmux/plugins/tpm/bin/install_plugins"
 
 # --- nvim --------------------------------------------------------------------
-# Install lazy.nvim and plugins now; mason installs LSPs on the first real start.
-GIT_CONFIG_GLOBAL=/dev/null nvim --headless "+Lazy! sync" +qa
+# Install lazy.nvim and plugins at the versions pinned in lazy-lock.json
+# (restore, not sync, so the tracked lockfile isn't rewritten).
+# mason installs LSPs on the first real start.
+GIT_CONFIG_GLOBAL=/dev/null nvim --headless "+Lazy! restore" +qa
 
 # --- services ----------------------------------------------------------------
 sudo systemctl enable --now bluetooth.service power-profiles-daemon.service
+# Enable only: starting it now would take over the screen mid-install.
+sudo systemctl enable sddm.service
 
 echo
 echo "Done. Log out and back in for the shell change to take effect."
