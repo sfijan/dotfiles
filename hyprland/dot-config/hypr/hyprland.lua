@@ -197,8 +197,8 @@ hl.bind(key("mouse:272"),       hl.dsp.window.drag(),   { mouse = true })
 hl.bind(key("mouse:273"),       hl.dsp.window.resize(), { mouse = true })
 
 -- Special keys
-hl.bind("code:233",             hl.dsp.exec_cmd("backlight_control +5"))
-hl.bind("code:232",             hl.dsp.exec_cmd("backlight_control -5"))
+hl.bind("code:233",             hl.dsp.exec_cmd("brightnessctl set 5%+"))
+hl.bind("code:232",             hl.dsp.exec_cmd("brightnessctl set 5%-"))
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"))
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"))
 hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"))
